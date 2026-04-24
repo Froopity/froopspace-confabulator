@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-TemplateTree = dict[str, str | Template]
-StaticTree = dict[str, str | Static]
-ContentTree = dict[str, str | Content]
 
 def main():
     print("Hello from froop-generator!")
@@ -20,31 +17,31 @@ def main():
     write_tree(static_tree)
 
 
-def build_template_tree() -> TemplateTree:
+def build_template_tree() -> list[Template]:
     """
     Recursively navigate the template folder and create Template objects for each file.
     Warn if no index template is found.
     """
-    return {}
+    return []
 
 
-def build_content_tree() -> ContentTree:
+def build_content_tree() -> list[Content]:
     """
     Recursively navigate the "content" folder.
     """
-    return {}
+    return []
 
 
-def build_static_tree(template_tree: TemplateTree, content_tree: ContentTree) -> StaticTree:
+def build_static_tree(template_tree: list[Template], content_tree: list[Content]) -> list[Static]:
     """
     Populate all index and content files.
     """
     # Navigate template tree, create all index files
     # Navigate content tree, create all files using appropriate template
-    return {}
+    return []
 
 
-def write_tree(static_tree: StaticTree) -> None:
+def write_tree(static_tree: list[Static]) -> None:
     """
     Write all static files to "static" folder, maintaining directory structure.
     """
@@ -71,17 +68,37 @@ class Content:
     The content file that is fleshed out into a full static file.
     Determines the path, name, content, and template type for the final static file.
     """
-    def __init__(self, name: str, path: str, type: str, lines: list[str]) -> None:
-        pass
+    def __init__(self, name: str, path: str, type: str, date: str, lines: list[str]) -> None:
+        self.path: str = path
+        self.type: str = type
+        self.date: str = date
+        self.name: str = name
+        self.lines: list[str] = lines
 
-def find_variables(lines: list[str]):
+
+def find_variables(lines: list[str]) -> dict[str, str]:
     """
     Find every variable in a template and return a map, in order of appearance, of the line number and variable names.
     """
-    # find each {{
-    # get variable name and line number
-    # add to dict as name: line
-    return {}
+    out = {}
+    for index, line in enumerate(lines):
+        if line.lstrip().startswith('{{'):
+            out[index] = line.lstrip(' {').rstrip(' }')
+
+    return out
+
+
+def parse_content_path(filepath: str):
+    """
+    Parse a content filename such as `source/glog/post-2026-04-23-bingus.gmi`.
+    The format is `source/<path>/<type>-<date>-<title>.gmi`
+    """
+    trimmed = filepath.replace('source/', '')
+    split = trimmed.split(trimmed)
+    path = split[0:-1]
+    filename = split[-1]
+
+
 
 
 if __name__ == "__main__":
